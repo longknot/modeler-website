@@ -37,7 +37,7 @@ Set the custom domain to `modelerjs.org` in Pages settings once DNS is ready.
 | `SITE_BASE` | `/` | For a project site before the domain switch, use `/modeler-website/` and rebuild. |
 | `EXPANDED_SHOWCASE` | `false` | Set to `true` after the playground serves both `/showcase/yggdrasil/` and `/showcase/lilytide/`. Rebuild to feature them in place of Field Oak and Vesper IX. |
 
-Update `src/links.ts` when the playground and documentation change domains.
+The playground and documentation origins are defined in `src/links.ts`.
 The ChatGPT link points to the local project's authoring guide.
 
 ## Content and maintenance

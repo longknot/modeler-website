@@ -37,6 +37,8 @@ test("internal navigation, scripts, images, video and notices exist in dist", as
 });
 
 test("featured links match the deployed playground generation", () => {
+  assert.ok(html.includes('href="https://docs.modelerjs.org/docs/quickstart/"'));
+  assert.ok(html.includes('href="https://playground.modelerjs.org/"'));
   const expanded = process.env.EXPANDED_SHOWCASE === "true";
   for (const title of expanded
     ? ["Lilytide", "Yggdrasil"]
@@ -48,6 +50,6 @@ test("featured links match the deployed playground generation", () => {
     "vingslag",
     ...(expanded ? ["lilytide", "yggdrasil"] : ["vesper"]),
   ]) {
-    assert.ok(html.includes("/showcase/" + slug + "/"));
+    assert.ok(html.includes("https://playground.modelerjs.org/showcase/" + slug + "/"));
   }
 });
