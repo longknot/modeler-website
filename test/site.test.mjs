@@ -36,6 +36,11 @@ test("internal navigation, scripts, images, video and notices exist in dist", as
   assert.match(html, /https:\/\/modelerjs\.org\//);
 });
 
+test("the homepage offers both the ChatGPT plugin and its guide", () => {
+  assert.ok(html.includes('href="https://chatgpt.com/plugins/plugins_6b1c3555571c819181c94e088d4f732c"'));
+  assert.ok(html.includes('href="https://docs.modelerjs.org/docs/guides/chatgpt/"'));
+});
+
 test("featured links match the deployed playground generation", () => {
   assert.ok(html.includes('href="https://docs.modelerjs.org/docs/quickstart/"'));
   assert.ok(html.includes('href="https://playground.modelerjs.org/"'));

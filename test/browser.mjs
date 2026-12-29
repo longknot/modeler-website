@@ -95,6 +95,14 @@ try {
   for (const width of [1440, 1024, 840, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.evaluate(() => window.scrollTo(0, 0));
+    const [playground, chatgpt] = await Promise.all(
+      ["Open playground", "Open in ChatGPT"].map((name) =>
+        page.locator(".hero").getByRole("link", { name }).boundingBox(),
+      ),
+    );
+    assert.ok(playground && chatgpt, "Missing hero links at " + width);
+    assert.equal(playground.y, chatgpt.y);
+    assert.ok(playground.x + playground.width <= chatgpt.x);
     await shot("dark-" + width);
     assert.ok(
       await page.evaluate(

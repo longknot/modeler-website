@@ -5,7 +5,7 @@ import Header from "../components/Header.astro";
 import Brand from "../components/Brand.astro";
 import Flight from "../components/Flight.astro";
 import Example from "../components/Example.astro";
-import { asset, docs, playground, showcase, github } from "../links";
+import { asset, chatgptPlugin, docs, playground, showcase, github } from "../links";
 import tree from "../assets/yggdrasil-crossing.webp";
 import station from "../assets/observatory.webp";
 import pond from "../assets/lilytide-lagoon.webp";
@@ -62,9 +62,10 @@ const install = "npm install @longknot/modeler";
           <p class="label flex items-center gap-2"><span class="dot"></span> Open source · Procedural 3D</p>
           <h1>Small rules.<br/><span>Extraordinary worlds.</span></h1>
           <p class="lead">Build 3D models, animations and games with reusable rules. Write them by hand or with AI and run them in your browser.</p>
-          <div class="flex flex-wrap gap-3">
-            <a class="btn primary" href={showcase}>Explore showcase <ArrowRight size={17}/></a>
+          <div class="grid max-w-sm grid-cols-2 gap-3">
+            <a class="btn primary col-span-2" href={showcase}>Explore showcase <ArrowRight size={17}/></a>
             <a class="btn" href={playground}>Open playground</a>
+            <a class="btn" href={chatgptPlugin}>Open in ChatGPT</a>
           </div>
         </div>
         <Flight/>
