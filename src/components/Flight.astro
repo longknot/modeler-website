@@ -1,0 +1,53 @@
+---
+import { Play, Pause, ArrowUpRight } from "@lucide/astro";
+import { showcase, asset } from "../links";
+---
+<figure class="relative overflow-hidden rounded-2xl">
+  <video muted loop playsinline preload="none" poster={asset("media/flight.webp")}
+    data-src={asset("media/vingslag.mp4")} aria-label="A mechanical dragonfly flies over a lily pond">
+  </video>
+  <figcaption class="absolute inset-x-0 bottom-0 flex items-center gap-3 text-white">
+    <button class="grid place-items-center rounded-full" aria-label="Play preview">
+      <Play size={16} fill="currentColor"/><Pause size={16} fill="currentColor"/>
+    </button>
+    <a class="flex flex-1 items-center gap-2" href={showcase+"vingslag/"}>
+      <strong>Vingslag</strong><span>Flight by the Field Oak</span><ArrowUpRight size={19} class="ml-auto"/>
+    </a>
+  </figcaption>
+</figure>
+<style>
+  figure { background:#29433c; min-height:100%; aspect-ratio:1.42; width:100%; }
+  video { position:absolute; inset:0; object-fit:cover; width:100%; height:100% }
+  figcaption { background:linear-gradient(transparent,rgba(0,18,14,.77)); padding:54px 22px 20px; font-size:14px; }
+  strong { font-weight:650 }
+  span { border-left:1px solid #fff7; padding-left:10px; color:#fffe; font-size:13px }
+  a:hover { color:white; text-decoration:underline }
+  button { width:40px;height:40px;background:#0b241e55;border:1px solid #fff8;backdrop-filter:blur(8px) }
+  button:hover { background:#0b241e99 }
+  button:not(.playing) svg+svg, button.playing svg:first-child { display:none }
+  @media(max-width:820px) { figure { aspect-ratio:16/10 } figcaption { padding:38px 14px 14px } }
+  @media(max-width:420px) { span { display:none } }
+</style>
+<script>
+  const video = document.querySelector("video")!;
+  const toggle = document.querySelector<HTMLButtonElement>("figcaption button")!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let requested = !motion.matches && !(navigator as Navigator & { connection?: { saveData: boolean } }).connection?.saveData;
+  let visible = false;
+  function refresh() {
+    if (!requested || !visible || document.hidden) return video.pause();
+    if (!video.src) video.src = video.dataset.src!;
+    video.muted = true;
+    video.play().catch(() => {});
+  }
+  function update() {
+    toggle.classList.toggle("playing", !video.paused);
+    toggle.setAttribute("aria-label", video.paused ? "Play preview" : "Pause preview");
+  }
+  video.onplay = video.onpause = update;
+  video.onerror = () => { toggle.hidden = true; };
+  toggle.onclick = () => { requested = video.paused; refresh(); };
+  motion.onchange = () => { requested = !motion.matches; refresh(); };
+  document.addEventListener("visibilitychange", refresh);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); }).observe(video);
+</script>

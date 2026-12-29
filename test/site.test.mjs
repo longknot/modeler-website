@@ -1,0 +1,53 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, stat } from "node:fs/promises";
+import { compileGeometry } from "@longknot/modeler";
+
+const html = await readFile("dist/index.html", "utf8");
+const source = await readFile("src/rosette.mdg", "utf8");
+
+test("the rosette emits one complete ring per petal at every slider position", () => {
+  const size = (count) => {
+    const result = compileGeometry(
+      source.replace("Petals = 12", "Petals = " + count),
+    );
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    return result.geometry.positions.length;
+  };
+  const perRing = size(3) / 3;
+  assert.ok(perRing > 0);
+  for (let count = 4; count <= 24; count++)
+    assert.equal(size(count), count * perRing);
+});
+
+test("internal navigation, scripts, images, video and notices exist in dist", async () => {
+  const base = (process.env.SITE_BASE || "/").replace(/\/$/, "") + "/";
+  const paths = [...html.matchAll(/(?:src|href|poster)="(\/[^"]*)"/g)].map(
+    (match) => match[1],
+  );
+  assert.ok(paths.some((path) => path.endsWith(".mp4")));
+  assert.ok(paths.some((path) => path.endsWith(".js")));
+  for (const path of paths) {
+    assert.ok(path.startsWith(base), path);
+    const file = path.slice(base.length) || "index.html";
+    assert.ok((await stat("dist/" + file)).isFile(), path);
+  }
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.match(html, /https:\/\/modelerjs\.org\//);
+});
+
+test("featured links match the deployed playground generation", () => {
+  const expanded = process.env.EXPANDED_SHOWCASE === "true";
+  for (const title of expanded
+    ? ["Lilytide", "Yggdrasil"]
+    : ["Field Oak", "Vesper IX"]) {
+    assert.ok(html.includes(">" + title + "<"));
+  }
+  for (const slug of [
+    "halcyon",
+    "vingslag",
+    ...(expanded ? ["lilytide", "yggdrasil"] : ["vesper"]),
+  ]) {
+    assert.ok(html.includes("/showcase/" + slug + "/"));
+  }
+});

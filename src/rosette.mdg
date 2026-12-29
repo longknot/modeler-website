@@ -1,0 +1,27 @@
+param int Petals = 12 [3, 24]
+startshape FLOWER
+background .038 .098 .102 1
+camerarule CAMERA
+cameratarget CENTERPOINT
+lightrule STUDIO
+rule CENTERPOINT { FRAME {} }
+rule STUDIO {
+  LIGHT {x -3 y 5 z 4 R .92 G .94 B .98}
+  LIGHT {x 4 y -2 z 3 R .68 G .76 B 1}
+}
+rule CAMERA { FRAME {z 6.2} }
+
+rule FLOWER {
+  /$Petals*{rz 360} RING {x .85 ry 32}
+}
+
+rule RING {
+  R .25 G .92 B .68
+  MOVETO {x 1 rx -90}
+  72*{} LINETO(TUBE) {ry -2.5 z .08724 ry -2.5}
+}
+
+rule TUBE {
+  12*{rz 30} VERTEX {ry 90 z .048}
+  CLOSE
+}

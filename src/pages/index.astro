@@ -1,0 +1,140 @@
+---
+import { Image } from "astro:assets";
+import { ArrowRight, ArrowUpRight, Copy, BookOpen, CodeXml, Box } from "@lucide/astro";
+import Header from "../components/Header.astro";
+import Brand from "../components/Brand.astro";
+import Flight from "../components/Flight.astro";
+import Example from "../components/Example.astro";
+import { asset, docs, playground, showcase, github } from "../links";
+import tree from "../assets/yggdrasil-crossing.webp";
+import station from "../assets/observatory.webp";
+import pond from "../assets/lilytide-lagoon.webp";
+import "../styles/global.css";
+import oak from "../assets/field-oak.png";
+import vesper from "../assets/vesper-hero.webp";
+const expanded = import.meta.env.EXPANDED_SHOWCASE === "true";
+const scenes = [
+  expanded ?
+  { title:"Yggdrasil", category:"Walkthrough", href:showcase+"yggdrasil/", image:tree, alt:"Lanterns and bridges crossing a ravine beneath a giant tree" } :
+  { title:"Field Oak", category:"Playground", href:playground+"?sample=nature/field-oak.mdg", image:oak, alt:"An oak tree with thousands of individually modeled leaves" },
+  { title:"Halcyon", category:"Space station", href:showcase+"halcyon/", image:station, alt:"An orbital observatory overlooking a ringed planet" },
+  expanded ? { title:"Lilytide", category:"Game", href:showcase+"lilytide/", image:pond, alt:"A lily pond in a colorful garden" } :
+  { title:"Vesper IX", category:"Animation", href:showcase+"vesper/", image:vesper, alt:"Vesper IX transforming sports car" },
+];
+const guides = [
+  { icon:BookOpen, title:"Build your first model", href:docs+"quickstart/" },
+  { icon:CodeXml, title:"JavaScript API", href:docs+"reference/api/" },
+  { icon:Box, title:"Use VS Code", href:docs+"guides/vscode/" },
+];
+const title = "modeler.js — Procedural 3D modeling and animation";
+const description = "Create 3D models, animations and browser games with editable rules. Explore interactive scenes, try the playground and build with the open-source JavaScript engine.";
+const canonical = new URL(asset(""), Astro.site);
+const install = "npm install @longknot/modeler";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <link rel="icon" href={asset("favicon.svg")} type="image/svg+xml"/>
+    <link rel="canonical" href={canonical}/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:url" content={canonical}/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:image" content={new URL(asset("media/flight.webp"), Astro.site)}/>
+    <meta property="og:image:alt" content="Vingslag, a mechanical dragonfly in flight"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <script is:inline>
+      let dark = matchMedia("(prefers-color-scheme: dark)").matches;
+      try { dark = (localStorage.getItem("theme") || (dark ? "dark" : "light")) === "dark"; } catch {}
+      document.documentElement.classList.toggle("dark", dark);
+    </script>
+  </head>
+  <body>
+    <a class="sr-only focus:not-sr-only" href="#main">Skip to content</a>
+    <Header/>
+    <main id="main">
+      <section class="wrap hero">
+        <div class="intro">
+          <p class="label flex items-center gap-2"><span class="dot"></span> Open source · Procedural 3D</p>
+          <h1>Small rules.<br/><span>Extraordinary worlds.</span></h1>
+          <p class="lead">Build 3D models, animations and games with reusable rules. Write them by hand or with AI and run them in your browser.</p>
+          <div class="flex flex-wrap gap-3">
+            <a class="btn primary" href={showcase}>Explore showcase <ArrowRight size={17}/></a>
+            <a class="btn" href={playground}>Open playground</a>
+          </div>
+        </div>
+        <Flight/>
+      </section>
+      <section class="wrap selection" aria-labelledby="selected">
+        <div class="mb-6 flex items-baseline justify-between gap-3">
+          <h2 id="selected">Made with modeler.js</h2>
+          <a class="link" href={showcase}>View all <ArrowRight size={16}/></a>
+        </div>
+        <div class="grid gap-7 md:grid-cols-3 md:gap-5">
+          {scenes.map(scene =>
+            <a class="scene" href={scene.href}>
+              <div class="overflow-hidden rounded-xl">
+                <Image src={scene.image} alt={scene.alt} widths={[420, 760, 1100]} sizes="(max-width:767px) 94vw, 360px" loading="lazy" decoding="async" />
+              </div>
+              <div class="mt-4 flex items-center gap-3">
+                <h3>{scene.title}</h3>
+                <span class="text-sm text-muted">{scene.category}</span>
+                <ArrowUpRight size={18} class="ml-auto"/>
+              </div>
+            </a>
+          )}
+        </div>
+      </section>
+      <Example/>
+      <section class="wrap developers grid items-center gap-10 md:grid-cols-2 md:gap-16">
+        <div>
+          <h2>Build with JavaScript.</h2>
+          <p class="lead">Embed a scene in your app with the TypeScript API. Render with WebGPU or WebGL2, or export the geometry as GLB or STL.</p>
+          <button class="btn command" data-copy={install} aria-label="Copy npm install command">
+            <code>{install}</code><Copy size={16}/><span role="status"></span>
+          </button>
+        </div>
+        <div>
+          {guides.map(({icon: Icon, title, href}) =>
+            <a class="guide flex items-center gap-4 border-b border-line py-5 font-medium" href={href}>
+              <Icon size={20} class="text-green"/>{title}<ArrowUpRight size={18} class="ml-auto"/>
+            </a>
+          )}
+        </div>
+      </section>
+    </main>
+    <footer class="border-t border-line">
+      <div class="wrap flex flex-wrap items-center gap-5 py-8">
+        <Brand/>
+        <div class="flex flex-wrap gap-5 text-sm text-muted sm:ml-auto">
+          <a href={github}>GitHub</a>
+          <a href="https://www.npmjs.com/package/@longknot/modeler">npm</a>
+          <a href={github+"/blob/main/LICENSE"}>MPL 2.0</a>
+          <a href={asset("notices.txt")}>Notices</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+        const label = button.querySelector("span")!;
+        const text = label.textContent;
+        let timer = 0;
+        button.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(button.dataset.copy!);
+            label.textContent = "Copied";
+          } catch {
+            window.prompt("Copy this text", button.dataset.copy);
+            return;
+          }
+          clearTimeout(timer);
+          timer = window.setTimeout(() => label.textContent = text, 1800);
+        };
+      }
+    </script>
+  </body>
+</html>

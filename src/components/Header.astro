@@ -1,0 +1,64 @@
+---
+import { Menu, Moon, Sun, ArrowUpRight, X } from "@lucide/astro";
+import Brand from "./Brand.astro";
+import { showcase, playground, docs, github } from "../links";
+---
+<header class="border-b border-line">
+  <div class="wrap flex items-center justify-between gap-5">
+    <Brand />
+    <nav id="links" aria-label="Main" class="flex items-center gap-7">
+      <a href={showcase}>Showcase</a>
+      <a href={playground}>Playground</a>
+      <a href={docs}>Docs</a>
+      <a href={docs + "guides/chatgpt/"}>ChatGPT</a>
+      <a href={github} class="flex items-center gap-1">GitHub <ArrowUpRight size={15}/></a>
+    </nav>
+    <div class="actions flex items-center gap-2">
+      <button id="theme" class="icon" aria-label="Switch color theme">
+        <Moon size={18} class="moon"/><Sun size={18} class="sun"/>
+      </button>
+      <button id="menu" class="icon" aria-label="Navigation" aria-expanded="false" aria-controls="links">
+        <Menu size={22} class="open"/><X size={22} class="close"/>
+      </button>
+    </div>
+  </div>
+</header>
+<style>
+  header { position:relative; z-index:2; background:var(--paper); }
+  header > div { min-height:66px; }
+  nav { font-weight:500; font-size:.91rem; margin-left:auto; }
+  .actions { padding-left:16px; border-left:1px solid var(--line); }
+  :global(.dark) .moon, :global(html:not(.dark)) .sun, #menu, [aria-expanded=false] .close, [aria-expanded=true] .open { display:none }
+  @media(max-width:740px) {
+    #menu { display:grid }
+    .actions { border:0 }
+    nav { position:absolute; inset:100% 0 auto; align-items:stretch; gap:0; flex-direction:column; padding:8px 24px 18px; background:var(--paper); border-bottom:1px solid var(--line) }
+    nav a { padding-block:12px }
+    header:not(:has([aria-expanded=true])) nav { display:none }
+  }
+</style>
+<script>
+  document.querySelector("#theme")!.addEventListener("click", () => {
+    const dark = document.documentElement.classList.toggle("dark");
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
+  });
+  const button = document.querySelector<HTMLButtonElement>("#menu")!;
+  const setOpen = (open: boolean) => button.setAttribute("aria-expanded", String(open));
+  button.onclick = () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    setOpen(open);
+    if (open) document.querySelector<HTMLAnchorElement>("#links a")?.focus();
+  };
+  document.querySelector("header")!.addEventListener("focusout", event => {
+    if (event.relatedTarget instanceof Node && !document.querySelector("header")!.contains(event.relatedTarget)) setOpen(false);
+  });
+  document.addEventListener("click", event => {
+    if (!button.contains(event.target as Node)) setOpen(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && button.getAttribute("aria-expanded") === "true") {
+      setOpen(false);
+      button.focus();
+    }
+  });
+</script>

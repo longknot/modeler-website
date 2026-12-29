@@ -1,0 +1,111 @@
+---
+import { Copy, Download, RotateCcw, ArrowRight } from "@lucide/astro";
+import source from "../rosette.mdg?raw";
+import { docs } from "../links";
+const [head, body] = source.split("12 [");
+const prompt = "Create a 3D flower from twelve interlocking rings in modeler.js. Use one reusable ring rule and a parameter for the petal count. Show the editable MDG.";
+---
+<section class="example border-y border-line" id="example">
+  <div class="wrap grid items-center gap-9 md:grid-cols-2 md:gap-16">
+    <div>
+      <p class="label">AI-first modeling</p>
+      <h2>From prompt to petals.</h2>
+      <p class="lead">Start with a description in ChatGPT or write the rules yourself. Either way, you get a text file you can edit, share and run locally.</p>
+      <blockquote>{prompt}</blockquote>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button class="btn" data-copy={prompt}><Copy size={16}/> <span role="status">Copy prompt</span></button>
+        <a class="link" href={docs+"guides/chatgpt/"}>ChatGPT guide <ArrowRight size={16}/></a>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="flex items-center justify-between px-5 pt-4 text-sm">
+        <span class="font-mono">rosette.mdg</span>
+        <div class="flex gap-2">
+          <button id="reset" class="icon" aria-label="Reset camera" title="Reset camera" disabled><RotateCcw size={17}/></button>
+          <a id="download" class="icon" download="rosette.mdg" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(source)} aria-label="Download MDG" title="Download MDG"><Download size={18}/></a>
+        </div>
+      </div>
+      <div class="stage relative">
+        <canvas aria-label="A rosette of interlocking rings. Drag to rotate." class="absolute inset-0 size-full"></canvas>
+        <p id="fallback" class="absolute inset-0 grid place-items-center px-8 text-center text-sm">Loading the 3D preview…</p>
+      </div>
+      <div class="px-5 pb-5">
+        <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+          <label for="petals" class="font-mono text-sm">{head}<output for="petals">12</output> [{body.split("\n")[0]}</label>
+          <input type="range" min="3" max="24" value="12" id="petals" disabled class="min-w-0 flex-1"/>
+        </div>
+      </div>
+      <details>
+        <summary>View source</summary>
+        <pre><code>{source}</code></pre>
+      </details>
+    </div>
+  </div>
+</section>
+<style>
+  .example { background:var(--soft); padding:clamp(54px,7vw,92px) 0 }
+  h2 { margin:14px 0 }
+  blockquote { font-size:1rem; line-height:1.55; border-left:2px solid var(--green); margin:24px 0; padding-left:18px }
+  .demo { color:#d5eee7; background:#0a191a; border-radius:16px; overflow:hidden; min-width:0 }
+  .demo .icon:hover { background:#ffffff19;color:white }
+  .stage { height:clamp(235px,26vw,310px); touch-action:none }
+  canvas { cursor:grab }
+  canvas:active { cursor:grabbing }
+  input { flex-basis:110px; accent-color:#69e0bb; cursor:pointer }
+  output { color:#81f1c8 }
+  details { border-top:1px solid #ffffff20; font-size:14px }
+  summary { padding:13px 20px; cursor:pointer }
+  pre { font-size:13px; overflow:auto; padding:0 20px 20px }
+</style>
+<script>
+  import source from "../rosette.mdg?raw";
+  const canvas = document.querySelector("canvas")!;
+  const fallback = document.querySelector<HTMLElement>("#fallback")!;
+  const slider = document.querySelector<HTMLInputElement>("#petals")!;
+  const download = document.querySelector<HTMLAnchorElement>("#download")!;
+  const reset = document.querySelector<HTMLButtonElement>("#reset")!;
+  async function load() {
+    try {
+      const { createModelerAsync, attachOrbitControls } = await import("@longknot/modeler");
+      const view = await createModelerAsync({element: canvas});
+      const resize = () => view.resize(canvas.clientWidth, canvas.clientHeight, Math.min(devicePixelRatio, 2));
+      resize();
+      function render() {
+        const mdg = source.replace("Petals = 12", "Petals = " + slider.value);
+        const result = view.compile(mdg);
+        if (!result.ok) throw new Error(result.diagnostics[0].message);
+        document.querySelector("output")!.value = slider.value;
+        document.querySelector("pre code")!.textContent = mdg;
+        download.href = "data:text/plain;charset=utf-8," + encodeURIComponent(mdg);
+      }
+      render();
+      fallback.hidden = true;
+      slider.disabled = reset.disabled = false;
+      reset.onclick = () => view.resetCamera();
+      let frame = 0;
+      slider.oninput = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(render);
+      };
+      const observer = new ResizeObserver(resize);
+      observer.observe(canvas.parentElement!);
+      const detach = attachOrbitControls(view, canvas, {invertY:true});
+      window.addEventListener("pagehide", event => {
+        if (event.persisted) return;
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        detach();
+        view.dispose();
+      });
+    } catch (error) {
+      console.warn("Modeler preview unavailable", error);
+      fallback.textContent = "3D preview unavailable. You can still read or download the MDG source below.";
+    }
+  }
+  new IntersectionObserver(([entry], observer) => {
+    if (entry.isIntersecting) {
+      observer.disconnect();
+      load();
+    }
+  }, {rootMargin:"160px"}).observe(canvas);
+</script>
